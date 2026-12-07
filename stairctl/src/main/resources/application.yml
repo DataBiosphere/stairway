@@ -12,8 +12,6 @@ spring:
   shell:
     interactive:
       enabled: true
-    script:
-      enabled: true
 
 # Disable logging
 logging:

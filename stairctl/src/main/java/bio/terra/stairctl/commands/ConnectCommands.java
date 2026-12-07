@@ -3,11 +3,11 @@ package bio.terra.stairctl.commands;
 import bio.terra.stairctl.ConnectParams;
 import bio.terra.stairctl.StairwayService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.shell.standard.ShellComponent;
-import org.springframework.shell.standard.ShellMethod;
-import org.springframework.shell.standard.ShellOption;
+import org.springframework.shell.core.command.annotation.Command;
+import org.springframework.shell.core.command.annotation.Option;
+import org.springframework.stereotype.Component;
 
-@ShellComponent
+@Component
 public class ConnectCommands {
   private final StairwayService stairwayService;
   private final Output output;
@@ -18,28 +18,13 @@ public class ConnectCommands {
     this.output = output;
   }
 
-  @ShellMethod(value = "Connect to a Stairway database", key = "connect")
+  @Command(name = "connect", description = "Connect to a Stairway database")
   public void connect(
-      @ShellOption(
-              value = {"-u", "-U", "--username"},
-              defaultValue = ShellOption.NULL)
-          String username,
-      @ShellOption(
-              value = {"-w", "--password"},
-              defaultValue = ShellOption.NULL)
-          String password,
-      @ShellOption(
-              value = {"-d", "--dbname"},
-              defaultValue = ShellOption.NULL)
-          String dbname,
-      @ShellOption(
-              value = {"-H", "--host"},
-              defaultValue = ShellOption.NULL)
-          String host,
-      @ShellOption(
-              value = {"-p", "--port"},
-              defaultValue = ShellOption.NULL)
-          String port) {
+      @Option(shortName = 'u', longName = "username") String username,
+      @Option(shortName = 'w', longName = "password") String password,
+      @Option(shortName = 'd', longName = "dbname") String dbname,
+      @Option(shortName = 'H', longName = "host") String host,
+      @Option(shortName = 'p', longName = "port") String port) {
 
     ConnectParams connectParams = new ConnectParams(username, password, host, port, dbname);
 
@@ -49,12 +34,12 @@ public class ConnectCommands {
         "Connected to Stairway on database " + stairwayService.getCurrentConnectParams().dbname());
   }
 
-  @ShellMethod(value = "Disconnect from a Stairway database", key = "disconnect")
+  @Command(name = "disconnect", description = "Disconnect from a Stairway database")
   public void disconnect() {
     disconnectIfConnected();
   }
 
-  @ShellMethod(value = "Show the current connection", key = "show connection")
+  @Command(name = "show connection", description = "Show the current connection")
   public void showConnection() {
     if (!stairwayService.isConnected()) {
       output.println("Not connected to a Stairway");
