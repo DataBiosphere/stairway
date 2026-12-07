@@ -3,12 +3,10 @@ package bio.terra.stairctl.commands;
 import bio.terra.stairctl.StairwayService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.shell.Availability;
-import org.springframework.shell.standard.ShellComponent;
-import org.springframework.shell.standard.ShellMethod;
-import org.springframework.shell.standard.ShellMethodAvailability;
+import org.springframework.shell.core.command.annotation.Command;
+import org.springframework.stereotype.Component;
 
-@ShellComponent
+@Component
 public class StairwayCommands {
   private final StairwayService stairwayService;
   private final Output output;
@@ -19,16 +17,10 @@ public class StairwayCommands {
     this.output = output;
   }
 
-  // None of the stairway command work if we are not connected, so list all commands here
-  // so they will not be available.
-  @ShellMethodAvailability({"list stairways"})
-  public Availability availabilityCheck() {
-    return stairwayService.isConnected()
-        ? Availability.available()
-        : Availability.unavailable("you are not connected");
-  }
-
-  @ShellMethod(value = "List stairway instances", key = "list stairways")
+  @Command(
+      name = "list stairways",
+      description = "List stairway instances",
+      availabilityProvider = CommandAvailability.CONNECTED)
   public void listStairways() {
     try {
       List<String> stairwayList = stairwayService.getControl().listStairways();

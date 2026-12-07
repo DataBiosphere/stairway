@@ -9,13 +9,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.shell.Availability;
-import org.springframework.shell.standard.ShellComponent;
-import org.springframework.shell.standard.ShellMethod;
-import org.springframework.shell.standard.ShellMethodAvailability;
-import org.springframework.shell.standard.ShellOption;
+import org.springframework.shell.core.command.annotation.Argument;
+import org.springframework.shell.core.command.annotation.Command;
+import org.springframework.shell.core.command.annotation.Option;
+import org.springframework.stereotype.Component;
 
-@ShellComponent
+@Component
 public class FlightCommands {
   private final StairwayService stairwayService;
   private final Output output;
@@ -28,30 +27,11 @@ public class FlightCommands {
 
   // -- Flight commands in alphabetical order --
 
-  // None of the flight command work if we are not connected, so list all commands here,
-  // so they will not be available.
-  @ShellMethodAvailability({
-    "count flights",
-    "count owned",
-    "force fatal",
-    "force ready",
-    "get flight",
-    "list dismal",
-    "list flights",
-    "list owned"
-  })
-  public Availability availabilityCheck() {
-    return stairwayService.isConnected()
-        ? Availability.available()
-        : Availability.unavailable("you are not connected");
-  }
-
-  @ShellMethod(value = "Count flights", key = "count flights")
-  public void countFlights(
-      @ShellOption(
-              value = {"-s", "--status"},
-              defaultValue = ShellOption.NULL)
-          String status) {
+  @Command(
+      name = "count flights",
+      description = "Count flights",
+      availabilityProvider = CommandAvailability.CONNECTED)
+  public void countFlights(@Option(shortName = 's', longName = "status") String status) {
 
     FlightStatus flightStatus = convertToFlightStatus(status);
     try {
@@ -63,7 +43,10 @@ public class FlightCommands {
     }
   }
 
-  @ShellMethod(value = "Count owned flights", key = "count owned")
+  @Command(
+      name = "count owned",
+      description = "Count owned flights",
+      availabilityProvider = CommandAvailability.CONNECTED)
   public void countOwned() {
 
     try {
@@ -74,8 +57,11 @@ public class FlightCommands {
     }
   }
 
-  @ShellMethod(value = "Force a flight to FATAL state (dismal failure)", key = "force fatal")
-  public void forceFatal(String flightId) {
+  @Command(
+      name = "force fatal",
+      description = "Force a flight to FATAL state (dismal failure)",
+      availabilityProvider = CommandAvailability.CONNECTED)
+  public void forceFatal(@Argument(index = 0, description = "flight id") String flightId) {
     try {
       Control.Flight flight = stairwayService.getControl().forceFatal(flightId);
       output.flightSummary(flight);
@@ -84,8 +70,11 @@ public class FlightCommands {
     }
   }
 
-  @ShellMethod(value = "Force a flight to the READY state (disown it)", key = "force ready")
-  public void forceReady(String flightId) {
+  @Command(
+      name = "force ready",
+      description = "Force a flight to the READY state (disown it)",
+      availabilityProvider = CommandAvailability.CONNECTED)
+  public void forceReady(@Argument(index = 0, description = "flight id") String flightId) {
     try {
       Control.Flight flight = stairwayService.getControl().forceReady(flightId);
       output.flightSummary(flight);
@@ -94,13 +83,16 @@ public class FlightCommands {
     }
   }
 
-  @ShellMethod(value = "Get one flight", key = "get flight")
+  @Command(
+      name = "get flight",
+      description = "Get one flight",
+      availabilityProvider = CommandAvailability.CONNECTED)
   public void getFlight(
-      @ShellOption(help = "display log summary", defaultValue = "false") boolean log,
-      @ShellOption(help = "display log detail with working map", defaultValue = "false")
+      @Option(longName = "log", description = "display log summary") boolean log,
+      @Option(longName = "logmap", description = "display log detail with working map")
           boolean logmap,
-      @ShellOption(help = "display input map", defaultValue = "false") boolean input,
-      String flightId) {
+      @Option(longName = "input", description = "display input map") boolean input,
+      @Argument(index = 0, description = "flight id") String flightId) {
     try {
       Control.Flight flight = stairwayService.getControl().getFlight(flightId);
       List<FlightMapEntry> inputKeyValue = null;
@@ -118,33 +110,24 @@ public class FlightCommands {
     }
   }
 
-  @ShellMethod(value = "List dismal failure flights", key = "list dismal")
+  @Command(
+      name = "list dismal",
+      description = "List dismal failure flights",
+      availabilityProvider = CommandAvailability.CONNECTED)
   public void listDismal(
-      @ShellOption(
-              value = {"-o", "--offset"},
-              defaultValue = "0")
-          int offset,
-      @ShellOption(
-              value = {"-l", "--limit"},
-              defaultValue = "20")
-          int limit) {
+      @Option(shortName = 'o', longName = "offset", defaultValue = "0") int offset,
+      @Option(shortName = 'l', longName = "limit", defaultValue = "20") int limit) {
     listFlights(offset, limit, FlightStatus.FATAL.toString());
   }
 
-  @ShellMethod(value = "List flights", key = "list flights")
+  @Command(
+      name = "list flights",
+      description = "List flights",
+      availabilityProvider = CommandAvailability.CONNECTED)
   public void listFlights(
-      @ShellOption(
-              value = {"-o", "--offset"},
-              defaultValue = "0")
-          int offset,
-      @ShellOption(
-              value = {"-l", "--limit"},
-              defaultValue = "20")
-          int limit,
-      @ShellOption(
-              value = {"-s", "--status"},
-              defaultValue = ShellOption.NULL)
-          String status) {
+      @Option(shortName = 'o', longName = "offset", defaultValue = "0") int offset,
+      @Option(shortName = 'l', longName = "limit", defaultValue = "20") int limit,
+      @Option(shortName = 's', longName = "status") String status) {
 
     FlightStatus flightStatus = convertToFlightStatus(status);
     try {
@@ -156,16 +139,13 @@ public class FlightCommands {
     }
   }
 
-  @ShellMethod(value = "List owned flights", key = "list owned")
+  @Command(
+      name = "list owned",
+      description = "List owned flights",
+      availabilityProvider = CommandAvailability.CONNECTED)
   public void listOwnedFlights(
-      @ShellOption(
-              value = {"-o", "--offset"},
-              defaultValue = "0")
-          int offset,
-      @ShellOption(
-              value = {"-l", "--limit"},
-              defaultValue = "20")
-          int limit) {
+      @Option(shortName = 'o', longName = "offset", defaultValue = "0") int offset,
+      @Option(shortName = 'l', longName = "limit", defaultValue = "20") int limit) {
 
     try {
       List<Control.Flight> flightList = stairwayService.getControl().listOwned(offset, limit);

@@ -52,6 +52,8 @@ Stairway Commands
 StairCtl is built using [Spring Shell](https://docs.spring.io/spring-shell/reference/index.html), 
 so it can be used as an interactive shell or to run a single command.
 As an interactive shell, it supports history operations and tab completion.
+To run a file of commands without the interactive shell, pass `@<file>`, for example
+`stairctl @commands.txt`. Each run starts disconnected, so the file should begin with `connect`.
 
 ## Connecting to a Stairway
 The most complex part of using StairCtl is connecting to a Stairway; that is, providing the
@@ -69,7 +71,7 @@ the default settings will connect to the local stairway database used by these t
 
 | **Option**           | **Environment Variable** | **Default** |
 |:---------------------|:---|:---|
-| `-u, -U, --username` | STAIRCTL_USERNAME | stairwayuser |
+| `-u, --username`     | STAIRCTL_USERNAME | stairwayuser |
 | `-w, --password`     | STAIRCTL_PASSWORD | starwaypw |
 | `-H, --host`         | STAIRCTL_HOST | 127.0.0.1 |
 | `-p, --port`         | STAIRCTL_PORT | 5432 |
@@ -158,7 +160,7 @@ You can get more data by setting switches:
 * `--input` will display the input paramters
 * `--log` will display a tabular summary of the log
 * `--logmap` will display details of the log including the working map at each point
-For example, `get flight --input --logmap --flight-id a63fc80f-f8a7-4cbc-be58-6cebc98ac21f`
+For example, `get flight --input --logmap a63fc80f-f8a7-4cbc-be58-6cebc98ac21f`
 will provide the maximum, noisiest retrieval.
 
 Examples:
